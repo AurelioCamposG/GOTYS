@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi ranking · Orquesta GOTY</title>
+<style>
+  :root{
+    --bg:#f5f5f7; --card:#ffffff; --fill:#f2f2f5; --fill2:#e8e8ed; --hair:rgba(0,0,0,.08);
+    --text:#1d1d1f; --muted:#6e6e73; --faint:#a1a1a6; --blue:#0071e3;
+    --up:#248a3d; --upbg:rgba(52,199,89,.14); --down:#d70015; --downbg:rgba(255,59,48,.12);
+    --gold:#d9a93e; --silver:#b9bec7; --bronze:#c27d4f;
+    --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.06);
+    --nav:rgba(251,251,253,.72);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#000; --card:#161617; --fill:#232325; --fill2:#2c2c2e; --hair:rgba(255,255,255,.09);
+      --text:#f5f5f7; --muted:#a1a1a6; --faint:#6e6e73; --blue:#2997ff;
+      --up:#30d158; --upbg:rgba(48,209,88,.16); --down:#ff6961; --downbg:rgba(255,69,58,.16);
+      --shadow:0 0 0 1px rgba(255,255,255,.06);
+      --nav:rgba(22,22,23,.72);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+  body{margin:0;background:var(--bg);color:var(--text);min-height:100vh;
+    font:15px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI","Helvetica Neue",Inter,sans-serif;letter-spacing:-.01em}
+  .display{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI","Helvetica Neue",Inter,sans-serif}
+
+  /* Barra superior translúcida */
+  .nav{position:sticky;top:0;z-index:10;background:var(--nav);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hair)}
+  .navin{max-width:1180px;margin:0 auto;height:52px;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+  .brand{font-weight:600;font-size:17px;letter-spacing:-.02em;display:flex;align-items:center;gap:9px}
+  .navr{display:flex;align-items:center;gap:6px}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px 80px}
+
+  /* Hero */
+  .hero{text-align:center;padding:72px 0 36px}
+  .eyebrow{font-size:17px;font-weight:600;color:var(--muted);margin:0 0 10px}
+  h1{margin:0;font-weight:700;font-size:clamp(44px,7vw,80px);line-height:1.04;letter-spacing:-.035em}
+  .goldtext{display:block;background:linear-gradient(100deg,#b8862a 0%,#e9c35c 30%,#f7e2a2 48%,#d9a93e 66%,#a8782a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{font-size:21px;line-height:1.38;color:var(--muted);max-width:34ch;margin:18px auto 0;letter-spacing:-.015em}
+  .stats{display:flex;justify-content:center;gap:56px;margin-top:44px}
+  .stat b{display:block;font-weight:600;font-size:40px;line-height:1;letter-spacing:-.03em}
+  .stat span{display:block;margin-top:6px;font-size:14px;color:var(--muted)}
+
+  /* Controles */
+  button{font:inherit;letter-spacing:inherit;color:var(--text);background:none;border:none;cursor:pointer}
+  button.primary{background:var(--text);color:var(--bg);font-size:14px;font-weight:500;border-radius:980px;padding:7px 16px 7px 13px;display:inline-flex;align-items:center;gap:7px;transition:opacity .2s,transform .15s}
+  button.primary:hover{opacity:.85}
+  button.primary:active{transform:scale(.97)}
+  button.primary svg{transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+  button.primary.spin svg{transform:rotate(360deg)}
+  button.link{color:var(--blue);font-size:14px;padding:7px 10px}
+  button.link:hover{text-decoration:underline}
+
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 22px;margin:8px 0 6px}
+  .seg{display:inline-flex;background:var(--fill2);border-radius:9px;padding:2px}
+  .seg button{font-size:13px;font-weight:500;padding:5px 14px;border-radius:7px;color:var(--text);transition:background .2s,box-shadow .2s}
+  .seg button[aria-pressed="true"]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+  .switch{display:inline-flex;align-items:center;gap:10px;font-size:14px;cursor:pointer;user-select:none}
+  .switch input{appearance:none;-webkit-appearance:none;margin:0;width:42px;height:26px;border-radius:13px;background:var(--fill2);position:relative;cursor:pointer;transition:background .25s}
+  .switch input::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+  .switch input:checked{background:#34c759}
+  .switch input:checked::after{transform:translateX(16px)}
+  .search{position:relative;width:260px}
+  .search input{width:100%;font:inherit;font-size:14px;color:var(--text);background:var(--fill2);border:none;border-radius:10px;padding:8px 12px 8px 32px;outline:none;transition:box-shadow .2s}
+  .search input:focus{box-shadow:0 0 0 3px rgba(0,113,227,.35)}
+  .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
+  .status{text-align:center;font-size:13px;color:var(--muted);min-height:20px;margin:10px 0 0}
+  .status.ok{color:var(--up)} .status.warn{color:#b25000}
+
+  /* Secciones */
+  h2{font-weight:700;font-size:32px;letter-spacing:-.025em;line-height:1.1;margin:64px 0 6px}
+  .lead{color:var(--muted);font-size:17px;margin:0 0 22px}
+
+  /* Medallas metálicas */
+  .disc{flex:none;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;font-weight:700;color:rgba(0,0,0,.6);
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.8),inset 0 -1px 2px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.15)}
+  .disc.g{background:radial-gradient(circle at 32% 28%,#fff7da 0%,#f0cd6a 38%,#c99a35 75%,#a77a22 100%)}
+  .disc.s{background:radial-gradient(circle at 32% 28%,#ffffff 0%,#e3e6eb 38%,#b4bac4 75%,#959ca8 100%)}
+  .disc.b{background:radial-gradient(circle at 32% 28%,#ffe7d4 0%,#e3a77c 38%,#b46f42 75%,#93552c 100%)}
+  .disc.n{background:var(--fill2);color:var(--muted);box-shadow:none}
+
+  /* Campeones */
+  .champs{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 18px;margin:0 -4px;scrollbar-width:thin;scrollbar-color:var(--fill2) transparent}
+  .champ{flex:0 0 172px;scroll-snap-align:start;text-align:left;background:var(--card);border-radius:18px;padding:16px 16px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:22px;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,opacity .2s}
+  .champ:hover{transform:translateY(-3px) scale(1.01)}
+  .champ .top{display:flex;justify-content:space-between;align-items:center}
+  .champ .y{font-size:13px;font-weight:600;color:var(--muted)}
+  .champ .n{font-size:17px;font-weight:600;line-height:1.24;letter-spacing:-.02em}
+  .champ .f{font-size:12px;color:var(--faint);margin-top:-18px}
+
+  /* Tablero */
+  .boardcard{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:10px 14px}
+  .boardwrap{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--fill2) transparent}
+  .board{min-width:880px;display:flex;flex-direction:column}
+  .row{display:grid;grid-template-columns:var(--cols);gap:8px;padding:9px 0;border-top:1px solid var(--hair);transition:opacity .2s,background .4s;border-radius:4px}
+  .row.head{border-top:none;padding:10px 0 8px}
+  .head .h{font-size:12px;font-weight:600;color:var(--muted);padding:0 4px;display:flex;align-items:center;gap:7px}
+  .head .disc{width:16px;height:16px;font-size:0}
+  .yearcell{padding:6px 6px;display:flex;flex-direction:column;gap:6px;justify-content:center}
+  .yearcell .yr{font-weight:600;font-size:24px;line-height:1;letter-spacing:-.03em}
+  .badges{display:flex;flex-wrap:wrap;gap:4px}
+  .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:980px;background:var(--fill);color:var(--muted);white-space:nowrap}
+  .badge.fake{background:var(--downbg);color:var(--down)}
+  .badge.warn{background:rgba(255,149,0,.14);color:#b25000;cursor:help}
+  .yearnote{font-size:12px;color:var(--muted);line-height:1.35}
+  .cell{border-radius:12px;padding:10px 12px;min-height:58px;display:flex;flex-direction:column;justify-content:center;gap:6px;transition:opacity .2s,box-shadow .2s,transform .2s}
+  .cell.empty{background:none}
+  .game{display:flex;flex-direction:column;gap:2px}
+  .game + .game{border-top:1px solid rgba(0,0,0,.1);padding-top:6px}
+  .game .name{font-weight:600;font-size:14px;line-height:1.25;letter-spacing:-.015em}
+  .game .note{font-size:11.5px;opacity:.7}
+  .p1,.p2,.p3{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.06),0 6px 16px -6px var(--glow)}
+  .p1{--glow:rgba(201,154,53,.55);color:#3b2a04;background:linear-gradient(135deg,#fdf4d6 0%,#f4dc92 30%,#e2b851 62%,#f1d27f 84%,#fbecc0 100%)}
+  .p2{--glow:rgba(140,148,160,.5);color:#25282d;background:linear-gradient(135deg,#ffffff 0%,#eef0f3 30%,#cfd4db 62%,#e6e9ed 84%,#fafbfc 100%)}
+  .p3{--glow:rgba(180,111,66,.5);color:#3a1c08;background:linear-gradient(135deg,#fdeadb 0%,#f0c3a0 30%,#d08b5c 62%,#e9b590 84%,#fbe1cc 100%)}
+  .pn{background:var(--fill);color:color-mix(in srgb,var(--text) calc(100% - var(--t) * 45%),var(--muted))}
+  .pdq{background:var(--downbg);color:var(--down);box-shadow:inset 0 0 0 1px rgba(255,59,48,.18)}
+  .pdq .name::after{content:"DQ";margin-left:6px;font-size:10px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:980px;background:var(--down);color:#fff;vertical-align:1px}
+  .unranked{grid-column:2 / -1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}
+  .unranked .chip{padding:6px 13px;border-radius:980px;background:var(--fill);font-weight:500;font-size:14px}
+  .unranked .cap{font-size:13px;color:var(--muted);margin-right:4px}
+  .delta{align-self:flex-start;font-size:11px;font-weight:600;padding:1px 7px;border-radius:980px;background:rgba(0,0,0,.08)}
+  .delta.up{background:var(--upbg);color:var(--up)} .delta.down{background:var(--downbg);color:var(--down)} .delta.new{background:rgba(0,113,227,.12);color:var(--blue)}
+  .p1 .delta,.p2 .delta,.p3 .delta{background:rgba(255,255,255,.7)}
+  .changed{animation:pulse 1.8s cubic-bezier(.2,.8,.2,1) 2}
+  @keyframes pulse{0%{transform:scale(1)}20%{transform:scale(1.04)}100%{transform:scale(1)}}
+
+  .searching .cell:not(.hit):not(.empty), .searching .champ:not(.hit){opacity:.2}
+  .searching .row.nohit .yearcell{opacity:.35}
+  .cell.hit{outline:2px solid var(--blue);outline-offset:2px}
+  .row.flash{background:rgba(0,113,227,.07)}
+
+  .help{margin-top:56px;padding:24px 28px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);color:var(--muted);font-size:14px;line-height:1.55}
+  .help b{color:var(--text);font-weight:600}
+  .help code{background:var(--fill);color:var(--text);padding:1px 6px;border-radius:6px;font:12.5px ui-monospace,"SF Mono",Consolas,monospace}
+  .help ul{margin:10px 0 0;padding-left:20px}
+  .help li{margin:4px 0}
+  .empty-state{padding:48px;text-align:center;color:var(--muted)}
+  @media (max-width:700px){ .hero{padding-top:48px} .stats{gap:28px} .search{width:100%} }
+</style>
+</head>
+<body>
+<nav class="nav"><div class="navin">
+  <span class="brand"><i class="disc g" style="width:18px;height:18px"></i>Orquesta GOTY</span>
+  <div class="navr">
+    <button class="link" id="changeDir" title="Elegir otra carpeta">Cambiar carpeta</button>
+    <button class="primary" id="refresh" title="Vuelve a leer los .txt de la carpeta">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      Actualizar
+    </button>
+  </div>
+</div></nav>
+
+<div class="wrap">
+  <header class="hero">
+    <p class="eyebrow">La orquesta de los GOTY · 2014 – hoy</p>
+    <h1 class="display">Mi ranking.<span class="goldtext">Del mejor al “peor”.</span></h1>
+    <p class="sub">Me encantan todos, pero alguien tenía que clasificarlos.</p>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <div class="toolbar">
+    <div class="seg" id="order" role="group" aria-label="Orden">
+      <button data-o="desc" aria-pressed="true">Recientes</button>
+      <button data-o="asc" aria-pressed="false">Antiguos</button>
+    </div>
+    <label class="switch"><input type="checkbox" id="hideFake"> Ocultar sesiones falsas</label>
+    <label class="search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Buscar un juego" autocomplete="off">
+    </label>
+  </div>
+  <div class="status" id="status"></div>
+
+  <h2 class="display">Campeones.</h2>
+  <p class="lead">El puesto 1 de cada orquesta.</p>
+  <div class="champs" id="champs"></div>
+
+  <h2 class="display">El tablero completo.</h2>
+  <p class="lead">Cada fila es un año, del mejor a la izquierda al “peor” a la derecha.</p>
+  <div class="boardcard"><div class="boardwrap"><div class="board" id="board"></div></div></div>
+
+  <div class="help">
+    <b>¿Cambiaste de opinión?</b> Edita el <code>.txt</code> de ese año, guárdalo y pulsa <b>Actualizar</b>. La primera vez te pedirá elegir la carpeta <b>Orquesta Goty</b>; después la recuerda.
+    Los cambios de puesto aparecen marcados con <span class="delta up">↑1</span> / <span class="delta down">↓1</span>.
+    <ul>
+      <li>Cada juego en su línea: <code>Celeste - 2</code> (el número de después del guion es el puesto). El <code>1.</code> del inicio es opcional y se ignora.</li>
+      <li><code>DQ</code> en lugar del número = descalificado. Lo que vaya entre paréntesis se muestra como nota.</li>
+      <li>Las líneas sin puesto se muestran como comentario del año. El texto entre paréntesis del nombre del archivo, como <code>(FALSO)</code>, sale como etiqueta.</li>
+      <li>Para un año nuevo crea <code>mi opinion orquesta GOTY 2027.txt</code> con el mismo formato.</li>
+    </ul>
+  </div>
+</div>
+
+<input type="file" id="picker" webkitdirectory multiple hidden>
+
+<script>
+// Copia de los .txt incluida en la página para que se vea algo antes de la primera lectura.
+const SNAPSHOT = /*SNAPSHOT*/[{"name":"mi opinion orquesta GOTY 2014 (no hay ni musica=.txt","text":"1. Hearthstone\r\n2. Bayonetta 2\r\n3. Dark Soul 2\r\n4. Dragon Age: Inquisition\r\n5. Shadow of Mordor\r\n"},{"name":"mi opinion orquesta GOTY 2015 (Semi Fake).txt","text":"1. The Witcher 3 - 2\r\n2. Bloodborne - 4\r\n4. Metal Gear Solid 3 - 3\r\n3. Fallout 4 - 1\r\n5. Super Mario Maker (Semi fake) - DQ"},{"name":"mi opinion orquesta GOTY 2016 (FALSO).txt","text":"1. Titanfall 2-5\r\n2. Doom-4\r\n3. Inside - 2\r\n4. Overwatch-3\r\n5. Uncharted 4- 1\r\n"},{"name":"mi opinion orquesta GOTY 2017.txt","text":"Horizons Zero Down- 5\r\nZelda: BOTH - 3\r\nPersona 5 - 2\r\nPUBG - 4\r\nSuper Mario Odyssey - 1\r\n"},{"name":"mi opinion orquesta GOTY 2018.txt","text":"1. Celeste - 2\r\n2. Assasins Creed Odyssey - 6\r\n3. God of War - 5\r\n4. Monster Hunter: World - 4\r\n5. Red Dead Redemption 2 - 1\r\n6. Marvel's Spiderman - 3\r\n"},{"name":"mi opinion orquesta GOTY 2019.txt","text":"1. The outer worlds- 6\r\n2. Death Stranding- 4\r\n3. Super Smash Bros Ultimate- 1\r\n4. Control- 3\r\n5. Sekiro - 5\r\n6. Resident Evil 2- 2"},{"name":"mi opinion orquesta GOTY 2020.txt","text":"Sesion fake (pandemia)\r\n1.Final Fantasy 7- 5\r\n2.Doom Eternal- 4\r\n3.Ghost of tsushima- 6\r\n4.TLOU 2- 3\r\n5.Hades- 1\r\n6.Animal crossing- 2"},{"name":"mi opinion orquesta GOTY 2021.txt","text":"1. Ratchel & Clank- 5\r\n2. It takes 2- 6\r\n3. Psychonauts 2- 3\r\n4. RE Village- 4\r\n5. Metroid dread- 1\r\n6. Deathloop- 2\r\n\r\neste me costó mucho"},{"name":"mi opinion orquesta GOTY 2022.txt","text":"1. Horizon FW- 6\r\n2. Xenoblade C3 - 1\r\n3. A Plague Tale- 5\r\n4. Stray- 2\r\n5. Elden Ring - 4\r\n6. God of War - 3\r\n\r\n\r\n\r\n\r\n\r\n"},{"name":"mi opinion orquesta GOTY 2023.txt","text":"1. \r\n2.\r\n3.\r\n4.\r\n5.\r\n6.\r\nBaldurs gate 3 - 6\r\nAlan wake 2 - 5\r\nTLO Zelza - 1\r\nSpider Man 2 - 4\r\nRE4 - 2\r\nSMB Wonder- 3"},{"name":"mi opinion orquesta GOTY 2024.txt","text":"Astro Bot - 2\r\nBalatro - 1\r\nWukong - 3\r\nElden Ring DLC 4\r\nFF7 -6\r\nMetaphor - 5"},{"name":"mi opinion orquesta GOTY 2025.txt","text":"1. Kingdom come 2 - 5 (4 en 12/2026?)\r\n2. Death stranding 2 - 6\r\n3. Clair Obscur - 2\r\n4. Silksong - 3\r\n5. Hades 2 - 4 (5 en 12/2026?)\r\n6. Donkey kong Banananza - 1\r\n"},{"name":"mi opinion orquesta GOTY 2026.txt","text":"1. Resident Evil Requiem - 6\r\n2. TLOZ Ocarina of Time Remake - 3\r\n3. Control Resonant - 5\r\n4. Grand Theft Auto 6 - 1\r\n5. Phantom Blade Zero - 4\r\n6. 007 First Light - 2"}]/*END*/;
+const SNAPSHOT_DATE = /*SNAPDATE*/"20 dic 2026"/*END*/;
+
+const LS_KEY = 'orquesta-goty-data-v1';
+const FILE_RE = /GOTY.*?\d{4}.*\.txt$/i;
+const $ = id => document.getElementById(id);
+const state = { files: [], deltas: new Map(), order: 'desc', hideFake: false };
+
+// ---------- lectura ----------
+function decode(buf){
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+  catch { return new TextDecoder('windows-1252').decode(buf); }
+}
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+
+function splitNote(name){
+  const notes = [];
+  name = name.replace(/\(([^)]*)\)/g, (_, n) => { if (n.trim()) notes.push(n.trim()); return ''; }).trim();
+  return { name, notes };
+}
+
+function parseFile({ name: fileName, text }){
+  const year = +((fileName.match(/(\d{4})/) || [])[1] || 0);
+  const tagM = fileName.match(/\(([^)]*?)\)?\s*\.txt$/i);
+  const tags = tagM ? [cap(tagM[1].replace(/[=\s_-]+$/,'').trim())].filter(Boolean) : [];
+  const entries = [], pending = [], notes = [], warnings = [];
+
+  for (let raw of text.split(/\r?\n/)){
+    const line = raw.trim();
+    if (!line || /^\d+\s*[.)-]?\s*$/.test(line)) continue;      // vacía o "3." sin juego
+    const m = line.match(/^(?:\d+\s*[.)]\s*)?(.+)-\s*(\d+|DQ)\b\s*(.*)$/i);
+    if (m){
+      const { name, notes: n } = splitNote(m[1]);
+      const rest = m[3].replace(/^\(|\)$/g,'').trim();
+      if (rest) n.push(rest);
+      const dq = /^dq$/i.test(m[2]);
+      entries.push({ name, rank: dq ? null : +m[2], dq, note: n.join(' · ') });
+    } else {
+      const numbered = /^\d+\s*[.)]\s*/.test(line);
+      pending.push({ text: line.replace(/^\d+\s*[.)]\s*/, ''), numbered });
+    }
+  }
+
+  let unranked = [];
+  if (entries.length){
+    // líneas como "Elden Ring DLC 4" (sin guion): si el número final es un puesto libre, se usa
+    const total = entries.length + pending.length;
+    const used = new Set(entries.map(e => e.rank).filter(Boolean));
+    for (const p of pending){
+      const mm = p.text.match(/^(.+?)\s+(\d+)$/);
+      if (mm && +mm[2] >= 1 && +mm[2] <= total && !used.has(+mm[2])){
+        const { name, notes: n } = splitNote(mm[1]);
+        used.add(+mm[2]);
+        entries.push({ name, rank: +mm[2], dq: false, note: n.join(' · ') });
+      } else notes.push(p.text);
+    }
+  } else {
+    for (const p of pending) (p.numbered ? unranked : notes).push(p.text);
+    unranked = unranked.map(t => splitNote(t).name);
+  }
+
+  const ranks = entries.filter(e => !e.dq).map(e => e.rank);
+  const dup = [...new Set(ranks.filter((r, i) => ranks.indexOf(r) !== i))];
+  if (dup.length) warnings.push(`Puesto repetido: ${dup.join(', ')}`);
+  const gaps = [];
+  for (let r = 1; r <= Math.max(0, ...ranks); r++) if (!ranks.includes(r)) gaps.push(r);
+  if (gaps.length) warnings.push(`Falta el puesto ${gaps.join(', ')}`);
+
+  const fake = [...tags, ...notes].some(t => /fake|fals/i.test(t));
+  return { year, fileName, tags, notes, entries, unranked, warnings, fake };
+}
+
+// ---------- pintar ----------
+function computeDeltas(oldFiles, newFiles){
+  const key = (y, n) => y + '|' + norm(n);
+  const prev = new Map();
+  oldFiles.map(parseFile).forEach(y => y.entries.forEach(e => prev.set(key(y.year, e.name), e.dq ? 'DQ' : e.rank)));
+  const deltas = new Map();
+  if (!prev.size) return deltas;
+  newFiles.map(parseFile).forEach(y => y.entries.forEach(e => {
+    const k = key(y.year, e.name), now = e.dq ? 'DQ' : e.rank;
+    if (!prev.has(k)) deltas.set(k, { kind: 'new', label: 'nuevo' });
+    else if (prev.get(k) !== now){
+      const was = prev.get(k);
+      if (typeof was === 'number' && typeof now === 'number')
+        deltas.set(k, was > now ? { kind: 'up', label: '↑' + (was - now) } : { kind: 'down', label: '↓' + (now - was) });
+      else deltas.set(k, { kind: 'down', label: 'antes ' + was });
+    }
+  }));
+  return deltas;
+}
+
+function gameHTML(y, e){
+  const d = state.deltas.get(y.year + '|' + norm(e.name));
+  return `<div class="game" data-n="${esc(norm(e.name))}">
+    <span class="name">${esc(e.name)}</span>
+    ${e.note ? `<span class="note">${esc(e.note)}</span>` : ''}
+    ${d ? `<span class="delta ${d.kind}">${esc(d.label)}</span>` : ''}
+  </div>`;
+}
+
+function render(){
+  const q = norm($('q').value);
+  let years = state.files.map(parseFile).filter(y => y.year);
+  years.sort((a, b) => state.order === 'desc' ? b.year - a.year : a.year - b.year);
+  const shown = state.hideFake ? years.filter(y => !y.fake) : years;
+
+  // estadísticas
+  const nGames = years.reduce((s, y) => s + y.entries.length + y.unranked.length, 0);
+  $('stats').innerHTML = `
+    <div class="stat"><b>${years.length}</b><span>orquestas</span></div>
+    <div class="stat"><b>${nGames}</b><span>temas</span></div>
+    <div class="stat"><b>${years.filter(y => y.entries.length).length}</b><span>clasificadas</span></div>`;
+
+  // campeones (siempre en orden cronológico)
+  const champs = [...shown].sort((a, b) => a.year - b.year).flatMap(y =>
+    y.entries.filter(e => e.rank === 1).map(e => ({ y, e })));
+  $('champs').innerHTML = champs.map(({ y, e }) => `
+    <button class="champ ${y.fake ? 'fake' : ''} ${q && norm(e.name).includes(q) ? 'hit' : ''}" data-year="${y.year}" title="Ir a ${y.year}">
+      <div class="top"><span class="y">${y.year}</span><i class="disc g">1</i></div>
+      <div class="n">${esc(e.name)}</div>
+      ${y.fake ? '<div class="f">Sesión fake</div>' : ''}
+    </button>`).join('') || '<div class="yearnote">Aún no hay puestos 1.</div>';
+
+  // tablero
+  const maxRank = Math.max(1, ...shown.flatMap(y => y.entries.map(e => e.rank || 0)));
+  // los descalificados van justo después del último puesto de su año; solo hace falta
+  // una columna extra si algún año con DQ ya ocupa todos los puestos
+  const lastRank = y => Math.max(0, ...y.entries.map(e => e.rank || 0));
+  const nCols = Math.max(maxRank, ...shown.filter(y => y.entries.some(e => e.dq)).map(y => lastRank(y) + 1));
+  const cols = `128px repeat(${nCols}, minmax(104px, 1fr))`;
+  const board = $('board');
+  board.style.setProperty('--cols', cols);
+  board.classList.toggle('searching', !!q);
+
+  if (!shown.length){ board.innerHTML = '<div class="empty-state">No hay años que mostrar. Pulsa <b>Actualizar</b> y elige la carpeta con tus .txt.</div>'; return; }
+
+  const discCls = r => r === 1 ? 'g' : r === 2 ? 's' : r === 3 ? 'b' : '';
+  let html = `<div class="row head"><div class="h">Año</div>` +
+    Array.from({ length: nCols }, (_, i) => `<div class="h">${discCls(i+1) ? `<i class="disc ${discCls(i+1)}"></i>` : ''}${i < maxRank ? `${i + 1}º` : ''}</div>`).join('') + `</div>`;
+
+  for (const y of shown){
+    let rowHit = false;
+    const hit = name => { const h = q && norm(name).includes(q); if (h) rowHit = true; return h ? ' hit' : ''; };
+    let cells = '';
+    if (!y.entries.length){
+      cells = `<div class="cell unranked"><span class="cap">Sin clasificar:</span>${
+        y.unranked.map(n => `<span class="chip${hit(n)}">${esc(n)}</span>`).join('') || '<span class="cap">sin juegos</span>'}</div>`;
+      // en modo búsqueda el "hit" va en el chip; marcamos la celda para que no se atenúe
+      if (rowHit) cells = cells.replace('cell unranked', 'cell unranked hit');
+    } else {
+      const dqs = y.entries.filter(e => e.dq), dqSlot = lastRank(y) + 1;
+      for (let r = 1; r <= nCols; r++){
+        if (r === dqSlot && dqs.length){
+          cells += `<div class="cell pdq${dqs.some(e => hit(e.name)) ? ' hit' : ''}">${dqs.map(e => gameHTML(y, e)).join('')}</div>`;
+          continue;
+        }
+        const es = y.entries.filter(e => e.rank === r);
+        if (!es.length){ cells += `<div class="cell empty"></div>`; continue; }
+        const shade = r > 3 ? `style="--t:${maxRank > 4 ? ((r - 4) / (maxRank - 4)).toFixed(2) : 0}"` : '';
+        const changed = es.some(e => state.deltas.has(y.year + '|' + norm(e.name)));
+        cells += `<div class="cell p${r <= 3 ? r : 'n'}${es.some(e => hit(e.name)) ? ' hit' : ''}${changed ? ' changed' : ''}" ${shade}>${es.map(e => gameHTML(y, e)).join('')}</div>`;
+      }
+    }
+    const badges = [
+      ...y.tags.map(t => `<span class="badge ${/fake|fals/i.test(t) ? 'fake' : ''}">${esc(t)}</span>`),
+      ...y.warnings.map(w => `<span class="badge warn" title="${esc(w)} — revisa ${esc(y.fileName)}">⚠ revisar</span>`)
+    ].join('');
+    html += `<div class="row${q && !rowHit ? ' nohit' : ''}" id="y${y.year}">
+      <div class="yearcell">
+        <div class="yr">${y.year}</div>
+        ${badges ? `<div class="badges">${badges}</div>` : ''}
+        ${y.notes.map(n => `<div class="yearnote">“${esc(n)}”</div>`).join('')}
+      </div>${cells}</div>`;
+  }
+  board.innerHTML = html;
+}
+
+// ---------- estado y actualización ----------
+function setStatus(msg, kind = ''){ const s = $('status'); s.textContent = msg; s.className = 'status ' + kind; }
+const fmt = t => new Date(t).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+function apply(files, folder){
+  files.sort((a, b) => a.name.localeCompare(b.name));
+  const old = state.files;
+  state.deltas = computeDeltas(old, files);
+  state.files = files;
+  const at = Date.now();
+  try { localStorage.setItem(LS_KEY, JSON.stringify({ files, at, folder })); } catch {}
+  render();
+  const n = state.deltas.size;
+  setStatus(`✓ Leídos ${files.length} archivos${folder ? ` de “${folder}”` : ''} · ${fmt(at)} · ${n ? `${n} cambio${n > 1 ? 's' : ''} desde la última vez` : 'sin cambios'}`, 'ok');
+}
+
+// IndexedDB: guarda la carpeta elegida para no preguntarla cada vez
+function idb(){ return new Promise((res, rej) => { const r = indexedDB.open('orquesta-goty', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function kv(key, val){
+  const db = await idb();
+  return new Promise((res, rej) => {
+    const st = db.transaction('kv', val === undefined ? 'readonly' : 'readwrite').objectStore('kv');
+    const r = val === undefined ? st.get(key) : st.put(val, key);
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+
+async function readDir(dir){
+  const files = [];
+  for await (const [name, h] of dir.entries()){
+    if (h.kind === 'file' && FILE_RE.test(name)){
+      const f = await h.getFile();
+      files.push({ name, text: decode(await f.arrayBuffer()) });
+    }
+  }
+  return files;
+}
+
+async function refresh(pickNew = false){
+  const btn = $('refresh');
+  btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin');
+  if (!('showDirectoryPicker' in window)){ $('picker').click(); return; }
+  try {
+    let dir = pickNew ? null : await kv('dir').catch(() => null);
+    if (dir){
+      let p = await dir.queryPermission({ mode: 'read' });
+      if (p !== 'granted') p = await dir.requestPermission({ mode: 'read' });
+      if (p !== 'granted') dir = null;
+    }
+    if (!dir){
+      dir = await window.showDirectoryPicker({ id: 'orquesta-goty', mode: 'read', startIn: 'documents' });
+      kv('dir', dir).catch(() => {});
+    }
+    setStatus('Leyendo…');
+    const files = await readDir(dir);
+    if (!files.length){ setStatus(`No encontré archivos “… GOTY 20XX.txt” en “${dir.name}”. Usa “Cambiar carpeta”.`, 'warn'); return; }
+    apply(files, dir.name);
+  } catch (e){
+    if (e.name === 'AbortError') { setStatus('Lectura cancelada.'); return; }
+    console.error(e);
+    // si el navegador no deja usar la carpeta guardada, cae al selector clásico
+    if (e.name === 'SecurityError' || e.name === 'NotAllowedError') { $('picker').click(); return; }
+    setStatus('No se pudo leer la carpeta: ' + e.message, 'warn');
+  }
+}
+
+$('picker').addEventListener('change', async ev => {
+  const list = [...ev.target.files].filter(f => FILE_RE.test(f.name));
+  if (!list.length){ setStatus('Esa carpeta no tiene archivos “… GOTY 20XX.txt”.', 'warn'); return; }
+  const files = await Promise.all(list.map(async f => ({ name: f.name, text: decode(await f.arrayBuffer()) })));
+  const folder = (list[0].webkitRelativePath || '').split('/')[0];
+  apply(files, folder);
+  ev.target.value = '';
+});
+
+$('refresh').addEventListener('click', () => refresh(false));
+$('changeDir').addEventListener('click', () => refresh(true));
+$('q').addEventListener('input', render);
+$('order').addEventListener('click', e => {
+  const b = e.target.closest('button[data-o]'); if (!b) return;
+  state.order = b.dataset.o;
+  $('order').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  render();
+});
+$('hideFake').addEventListener('change', e => {
+  state.hideFake = e.target.checked;
+  render();
+});
+$('champs').addEventListener('click', e => {
+  const c = e.target.closest('.champ'); if (!c) return;
+  const row = $('y' + c.dataset.year); if (!row) return;
+  row.scrollIntoView({ block: 'center' });
+  row.classList.add('flash'); setTimeout(() => row.classList.remove('flash'), 1400);
+});
+
+// ---------- arranque ----------
+(async function init(){
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem(LS_KEY)); } catch {}
+  if (cached && cached.files && cached.files.length){
+    state.files = cached.files;
+    setStatus(`Última lectura: ${fmt(cached.at)}${cached.folder ? ` de “${cached.folder}”` : ''}. Pulsa Actualizar para volver a leer los .txt.`);
+  } else {
+    state.files = SNAPSHOT.slice();
+    setStatus(`Mostrando la copia incluida en la página${SNAPSHOT_DATE ? ` (${SNAPSHOT_DATE})` : ''}. Pulsa Actualizar y elige la carpeta “Orquesta Goty” para leer tus .txt.`);
+  }
+  render();
+  // si el navegador ya tiene permiso sobre la carpeta guardada, relee sola sin preguntar
+  try {
+    const dir = 'showDirectoryPicker' in window ? await kv('dir') : null;
+    if (dir && await dir.queryPermission({ mode: 'read' }) === 'granted'){
+      const files = await readDir(dir);
+      if (files.length) apply(files, dir.name);
+    }
+  } catch {}
+})();
+</script>
+</body>
+</html>

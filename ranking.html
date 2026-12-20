@@ -4,11 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mi ranking · Orquesta GOTY</title>
+<meta name="claude:search" content="Ranking personal de los medleys de la orquesta de los Game Awards (GOTY), de 2014 a hoy. Cada año es una fila con los juegos ordenados del mejor al peor, con medallas de oro, plata y bronce, una tira de campeones, buscador y enlaces a las canciones y al remix de cada año. Estilo oscuro tipo Apple.">
 <script>
+  // SOLO = copia para ver (celular, amigos): sin carpeta ni edición. La pone app/compartir.js
+  const SOLO = /*SOLO*/false/*END*/;
   // dentro de la app de escritorio (WebView2) existe chrome.webview
   (function(){
     const root = document.documentElement, app = !!(window.chrome && window.chrome.webview);
     root.classList.toggle('app', app);
+    root.classList.toggle('solo', SOLO);
     // modo oscuro siempre, salvo que se elija el claro con el botón del sol/luna
     let tema = 'oscuro';
     try { tema = localStorage.getItem('orquesta-tema') || 'oscuro'; } catch {}
@@ -37,7 +41,18 @@
     --nav:rgba(22,22,23,.72);
     color-scheme:dark;
   }
-  :root.app .web-only, :root:not(.app) .app-only{display:none !important}
+  :root.app .web-only, :root:not(.app) .app-only, :root.solo .edit-only{display:none !important}
+  a.play,a.remixbtn{text-decoration:none}
+  html{scroll-padding-top:72px}
+  .years{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 14px;margin:0 -2px;scrollbar-width:none}
+  .years::-webkit-scrollbar{display:none}
+  .years a{flex:none;font-size:14px;font-weight:600;padding:8px 14px;border-radius:980px;background:var(--fill2);color:var(--text);text-decoration:none;transition:background .15s,transform .15s}
+  .years a:hover{transform:scale(1.05)}
+  .years a.fake{color:var(--muted)}
+  .years a.on{background:var(--text);color:var(--bg)}
+  .yearcell a.yr{color:inherit;text-decoration:none}
+  .yearcell a.yr:hover{color:var(--blue)}
+  a.remixbtn{color:var(--text)}
   .themebtn{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--muted);transition:color .15s,background .15s}
   .themebtn:hover{color:var(--text);background:var(--fill2)}
   :root.dark .themebtn .moon, :root:not(.dark) .themebtn .sun{display:none}
@@ -215,6 +230,34 @@
   .help li{margin:4px 0}
   .empty-state{padding:48px;text-align:center;color:var(--muted)}
   @media (max-width:700px){ .hero{padding-top:48px} .stats{gap:28px} .search{width:100%} }
+
+  /* celular: cada año es una tarjeta con sus puestos en lista */
+  @media (max-width:640px){
+    .navin,.wrap{padding-left:16px;padding-right:16px}
+    .hero{padding:40px 0 24px}
+    .sub{font-size:18px}
+    .stats{gap:22px;margin-top:32px}
+    .stat b{font-size:32px}
+    .search input{font-size:16px}
+    h2{font-size:28px;margin-top:48px}
+    .lead{font-size:15px}
+    .champ{flex-basis:150px}
+    .boardcard{background:none;box-shadow:none;padding:0}
+    .board{min-width:0;gap:14px}
+    .row.head{display:none}
+    .row{display:flex;flex-direction:column;gap:6px;padding:14px;border:none;border-radius:20px;background:var(--card);box-shadow:var(--shadow)}
+    .yearcell{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px 10px;padding:2px 2px 6px}
+    .wide{display:none} .narrow{display:inline !important}
+    .yearcell .yr{font-size:26px;margin-right:2px}
+    .yearnote{flex-basis:100%}
+    .cell.empty{display:none}
+    .cell{min-height:0;padding:11px 12px}
+    .cell[data-r]{position:relative;padding-left:46px}
+    .cell[data-r]::before{content:attr(data-r);position:absolute;left:12px;top:50%;transform:translateY(-50%);width:24px;text-align:center;font-size:13px;font-weight:700;opacity:.55}
+    .game .name{font-size:15px}
+    .play{width:28px;height:28px}
+    .unranked{padding:4px 0}
+  }
 </style>
 </head>
 <body>
@@ -223,12 +266,12 @@
   <div class="navr">
     <button class="link app-only" id="newYear" title="Crea (o abre) el .txt del año y lo abre en el Bloc de notas">Año nuevo</button>
     <button class="link app-only" id="openFolder" title="Abre la carpeta en el Explorador">Abrir carpeta</button>
-    <button class="link" id="changeDir" title="Elegir otra carpeta">Cambiar carpeta</button>
+    <button class="link edit-only" id="changeDir" title="Elegir otra carpeta">Cambiar carpeta</button>
     <button class="themebtn" onclick="cambiarTema()" title="Cambiar entre modo oscuro y claro" aria-label="Cambiar tema">
       <svg class="moon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       <svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
     </button>
-    <button class="primary" id="refresh" title="Vuelve a leer los .txt de la carpeta">
+    <button class="primary edit-only" id="refresh" title="Vuelve a leer los .txt de la carpeta">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
       Actualizar
     </button>
@@ -261,10 +304,11 @@
   <div class="champs" id="champs"></div>
 
   <h2 class="display">El tablero completo.</h2>
-  <p class="lead">Cada fila es un año, del mejor a la izquierda al “peor” a la derecha.</p>
+  <p class="lead"><span class="wide">Cada fila es un año, del mejor a la izquierda al “peor” a la derecha.</span><span class="narrow" style="display:none">Cada tarjeta es un año, del mejor arriba al “peor” abajo.</span></p>
+  <nav class="years" id="years" aria-label="Ir a un año"></nav>
   <div class="boardcard"><div class="boardwrap"><div class="board" id="board"></div></div></div>
 
-  <div class="help">
+  <div class="help edit-only">
     <span class="web-only"><b>¿Cambiaste de opinión?</b> Edita el <code>.txt</code> de ese año, guárdalo y pulsa <b>Actualizar</b>. La primera vez te pedirá elegir la carpeta <b>Orquesta Goty</b>; después la recuerda.</span>
     <span class="app-only"><b>¿Cambiaste de opinión?</b> Pasa el ratón por un año y pulsa <b>Editar</b>: se abre su <code>.txt</code> en el Bloc de notas. Al guardar, el tablero se actualiza solo. Con <b>Año nuevo</b> creas el archivo del siguiente año.</span>
     Los cambios de puesto aparecen marcados con <span class="delta up">↑1</span> / <span class="delta down">↓1</span>.
@@ -417,7 +461,11 @@ const NOTE_ICON = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" s
 function songBtns(y, e){
   const at = `data-f="${esc(y.fileName)}" data-l="${e.line}"`;
   const playing = state.now === y.fileName + '#' + e.line ? ' on' : '';
-  return (e.link ? `<button class="play${playing}" ${at} title="Escuchar">${PLAY_ICON}</button>` : '') +
+  // fuera de la app los enlaces se abren aparte con un <a> normal; en la copia para ver, los mp3 locales no viajan
+  const btn = !e.link || (SOLO && !isUrl(e.link)) ? ''
+    : !APP && isUrl(e.link) ? `<a class="play" href="${esc(e.link)}" target="_blank" rel="noopener" title="Escuchar">${PLAY_ICON}</a>`
+    : `<button class="play${playing}" ${at} title="Escuchar">${PLAY_ICON}</button>`;
+  return btn +
     `<button class="song app-only" ${at} title="${e.link ? 'Cambiar la canción' : 'Poner la canción'}">${NOTE_ICON}</button>`;
 }
 function gameHTML(y, e){
@@ -464,6 +512,9 @@ function render(){
   board.style.setProperty('--cols', cols);
   board.classList.toggle('searching', !!q);
 
+  const cur = location.hash.slice(1);
+  $('years').innerHTML = shown.map(y => `<a href="#y${y.year}" class="${y.fake ? 'fake' : ''}${cur === 'y' + y.year ? ' on' : ''}">${y.year}</a>`).join('');
+
   if (!shown.length){ board.innerHTML = '<div class="empty-state">No hay años que mostrar. Pulsa <b>Actualizar</b> y elige la carpeta con tus .txt.</div>'; return; }
 
   const discCls = r => r === 1 ? 'g' : r === 2 ? 's' : r === 3 ? 'b' : '';
@@ -490,7 +541,7 @@ function render(){
         if (!es.length){ cells += `<div class="cell empty"></div>`; continue; }
         const shade = r > 3 ? `style="--t:${maxRank > 4 ? ((r - 4) / (maxRank - 4)).toFixed(2) : 0}"` : '';
         const changed = es.some(e => state.deltas.has(y.year + '|' + norm(e.name)));
-        cells += `<div class="cell p${r <= 3 ? r : 'n'}${es.some(e => hit(e.name)) ? ' hit' : ''}${changed ? ' changed' : ''}" ${shade}>${es.map(e => gameHTML(y, e)).join('')}</div>`;
+        cells += `<div class="cell p${r <= 3 ? r : 'n'}${es.some(e => hit(e.name)) ? ' hit' : ''}${changed ? ' changed' : ''}" data-r="${r}" ${shade}>${es.map(e => gameHTML(y, e)).join('')}</div>`;
       }
     }
     const badges = [
@@ -499,10 +550,11 @@ function render(){
     ].join('');
     html += `<div class="row${q && !rowHit ? ' nohit' : ''}" id="y${y.year}">
       <div class="yearcell">
-        <div class="yr">${y.year}</div>
+        <a class="yr" href="#y${y.year}" title="Enlace a ${y.year}">${y.year}</a>
         ${badges ? `<div class="badges">${badges}</div>` : ''}
         ${y.notes.map(n => `<div class="yearnote">“${esc(n)}”</div>`).join('')}
-        ${y.remix && y.remix.link ? `<button class="remixbtn${state.now === y.fileName + '#remix' ? ' on' : ''}" data-f="${esc(y.fileName)}" title="La orquesta completa de ${y.year}">${PLAY_ICON} Remix</button>` : ''}
+        ${y.remix && y.remix.link && !APP && isUrl(y.remix.link) ? `<a class="remixbtn" href="${esc(y.remix.link)}" target="_blank" rel="noopener" title="La orquesta completa de ${y.year}">${PLAY_ICON} Remix</a>`
+          : y.remix && y.remix.link && !SOLO ? `<button class="remixbtn${state.now === y.fileName + '#remix' ? ' on' : ''}" data-f="${esc(y.fileName)}" title="La orquesta completa de ${y.year}">${PLAY_ICON} Remix</button>` : ''}
         <div class="ybtns app-only">
           <button class="edit" data-file="${esc(y.fileName)}">Editar</button>
           <button class="setremix" data-f="${esc(y.fileName)}">${y.remix && y.remix.link ? 'Cambiar remix' : 'Poner remix'}</button>
@@ -635,11 +687,22 @@ $('hideFake').addEventListener('change', e => {
   state.hideFake = e.target.checked;
   render();
 });
+// cada año tiene su enlace (#y2025): al abrirlo o pulsarlo salta a ese año
+function goYear(id, smooth = true){
+  const row = id && /^y\d{4}$/.test(id) && $(id); if (!row) return;
+  row.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
+  row.classList.add('flash'); setTimeout(() => row.classList.remove('flash'), 1400);
+  $('years').querySelectorAll('a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
+}
+addEventListener('hashchange', () => goYear(location.hash.slice(1)));
+// pulsar el año que ya está en la dirección no dispara hashchange: se resalta igual
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#y"]');
+  if (a && a.getAttribute('href') === location.hash) goYear(location.hash.slice(1));
+});
 $('champs').addEventListener('click', e => {
   const c = e.target.closest('.champ'); if (!c) return;
-  const row = $('y' + c.dataset.year); if (!row) return;
-  row.scrollIntoView({ block: 'center' });
-  row.classList.add('flash'); setTimeout(() => row.classList.remove('flash'), 1400);
+  location.hash = 'y' + c.dataset.year;
 });
 
 // ---------- canciones y remix ----------
@@ -732,6 +795,7 @@ $('board').addEventListener('click', ev => {
 // ---------- arranque ----------
 (async function init(){
   if (APP){ setStatus('Leyendo…'); render(); host({ type: 'load' }); return; }
+  if (SOLO){ state.files = SNAPSHOT.slice(); render(); setStatus(`Actualizado el ${SNAPSHOT_DATE}`); goYear(location.hash.slice(1), false); return; }
   let cached = null;
   try { cached = JSON.parse(localStorage.getItem(LS_KEY)); } catch {}
   if (cached && cached.files && cached.files.length){
@@ -742,6 +806,7 @@ $('board').addEventListener('click', ev => {
     setStatus(`Mostrando la copia incluida en la página${SNAPSHOT_DATE ? ` (${SNAPSHOT_DATE})` : ''}. Pulsa Actualizar y elige la carpeta “Orquesta Goty” para leer tus .txt.`);
   }
   render();
+  goYear(location.hash.slice(1), false);
   // si el navegador ya tiene permiso sobre la carpeta guardada, relee sola sin preguntar
   try {
     const dir = 'showDirectoryPicker' in window ? await kv('dir') : null;

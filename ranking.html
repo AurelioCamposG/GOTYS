@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mi ranking · Orquesta GOTY</title>
+<script>
+  // dentro de la app de escritorio (WebView2) existe chrome.webview
+  (function(){
+    const root = document.documentElement, app = !!(window.chrome && window.chrome.webview);
+    const mq = matchMedia('(prefers-color-scheme: dark)');
+    root.classList.toggle('app', app);
+    const set = () => root.classList.toggle('dark', app || mq.matches);
+    set(); mq.addEventListener('change', set);
+  })();
+</script>
 <style>
   :root{
     --bg:#f5f5f7; --card:#ffffff; --fill:#f2f2f5; --fill2:#e8e8ed; --hair:rgba(0,0,0,.08);
@@ -13,15 +23,19 @@
     --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.06);
     --nav:rgba(251,251,253,.72);
   }
-  @media (prefers-color-scheme:dark){
-    :root{
-      --bg:#000; --card:#161617; --fill:#232325; --fill2:#2c2c2e; --hair:rgba(255,255,255,.09);
-      --text:#f5f5f7; --muted:#a1a1a6; --faint:#6e6e73; --blue:#2997ff;
-      --up:#30d158; --upbg:rgba(48,209,88,.16); --down:#ff6961; --downbg:rgba(255,69,58,.16);
-      --shadow:0 0 0 1px rgba(255,255,255,.06);
-      --nav:rgba(22,22,23,.72);
-    }
+  /* modo oscuro: siempre en la app; en el navegador si Windows está en oscuro */
+  :root.dark{
+    --bg:#000; --card:#161617; --fill:#232325; --fill2:#2c2c2e; --hair:rgba(255,255,255,.09);
+    --text:#f5f5f7; --muted:#a1a1a6; --faint:#6e6e73; --blue:#2997ff;
+    --up:#30d158; --upbg:rgba(48,209,88,.16); --down:#ff6961; --downbg:rgba(255,69,58,.16);
+    --shadow:0 0 0 1px rgba(255,255,255,.06);
+    --nav:rgba(22,22,23,.72);
+    color-scheme:dark;
   }
+  :root.app .web-only, :root:not(.app) .app-only{display:none !important}
+  .yearcell .edit{align-self:flex-start;font-size:12px;color:var(--blue);padding:0;margin-top:2px;opacity:0;transition:opacity .15s}
+  .row:hover .yearcell .edit, .yearcell .edit:focus-visible{opacity:1}
+  .yearcell .edit:hover{text-decoration:underline}
   *{box-sizing:border-box}
   html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
   body{margin:0;background:var(--bg);color:var(--text);min-height:100vh;
@@ -148,6 +162,8 @@
 <nav class="nav"><div class="navin">
   <span class="brand"><i class="disc g" style="width:18px;height:18px"></i>Orquesta GOTY</span>
   <div class="navr">
+    <button class="link app-only" id="newYear" title="Crea (o abre) el .txt del año y lo abre en el Bloc de notas">Año nuevo</button>
+    <button class="link app-only" id="openFolder" title="Abre la carpeta en el Explorador">Abrir carpeta</button>
     <button class="link" id="changeDir" title="Elegir otra carpeta">Cambiar carpeta</button>
     <button class="primary" id="refresh" title="Vuelve a leer los .txt de la carpeta">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
@@ -186,7 +202,8 @@
   <div class="boardcard"><div class="boardwrap"><div class="board" id="board"></div></div></div>
 
   <div class="help">
-    <b>¿Cambiaste de opinión?</b> Edita el <code>.txt</code> de ese año, guárdalo y pulsa <b>Actualizar</b>. La primera vez te pedirá elegir la carpeta <b>Orquesta Goty</b>; después la recuerda.
+    <span class="web-only"><b>¿Cambiaste de opinión?</b> Edita el <code>.txt</code> de ese año, guárdalo y pulsa <b>Actualizar</b>. La primera vez te pedirá elegir la carpeta <b>Orquesta Goty</b>; después la recuerda.</span>
+    <span class="app-only"><b>¿Cambiaste de opinión?</b> Pasa el ratón por un año y pulsa <b>Editar</b>: se abre su <code>.txt</code> en el Bloc de notas. Al guardar, el tablero se actualiza solo. Con <b>Año nuevo</b> creas el archivo del siguiente año.</span>
     Los cambios de puesto aparecen marcados con <span class="delta up">↑1</span> / <span class="delta down">↓1</span>.
     <ul>
       <li>Cada juego en su línea: <code>Celeste - 2</code> (el número de después del guion es el puesto). El <code>1.</code> del inicio es opcional y se ignora.</li>
@@ -376,6 +393,7 @@ function render(){
         <div class="yr">${y.year}</div>
         ${badges ? `<div class="badges">${badges}</div>` : ''}
         ${y.notes.map(n => `<div class="yearnote">“${esc(n)}”</div>`).join('')}
+        <button class="edit app-only" data-file="${esc(y.fileName)}">Editar</button>
       </div>${cells}</div>`;
   }
   board.innerHTML = html;
@@ -385,16 +403,47 @@ function render(){
 function setStatus(msg, kind = ''){ const s = $('status'); s.textContent = msg; s.className = 'status ' + kind; }
 const fmt = t => new Date(t).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
-function apply(files, folder){
+function apply(files, folder, { auto = false, keepDeltas = false } = {}){
   files.sort((a, b) => a.name.localeCompare(b.name));
   const old = state.files;
-  state.deltas = computeDeltas(old, files);
+  const deltas = computeDeltas(old, files);
+  // en la app, un guardado sin cambios de puesto no borra las marcas del cambio anterior
+  if (!(keepDeltas && !deltas.size)) state.deltas = deltas;
   state.files = files;
   const at = Date.now();
-  try { localStorage.setItem(LS_KEY, JSON.stringify({ files, at, folder })); } catch {}
+  if (!APP) try { localStorage.setItem(LS_KEY, JSON.stringify({ files, at, folder })); } catch {}
   render();
-  const n = state.deltas.size;
-  setStatus(`✓ Leídos ${files.length} archivos${folder ? ` de “${folder}”` : ''} · ${fmt(at)} · ${n ? `${n} cambio${n > 1 ? 's' : ''} desde la última vez` : 'sin cambios'}`, 'ok');
+  const n = deltas.size;
+  const what = auto ? 'Actualizado al guardar' : `✓ Leídos ${files.length} archivos${folder ? ` de “${folder}”` : ''}`;
+  setStatus(`${what} · ${fmt(at)} · ${n ? `${n} cambio${n > 1 ? 's' : ''} desde la última vez` : 'sin cambios'}`, 'ok');
+}
+
+// ---------- app de escritorio (WebView2) ----------
+const APP = !!(window.chrome && window.chrome.webview);
+const host = msg => window.chrome.webview.postMessage(msg);
+function b64ToBuf(b64){ const s = atob(b64), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; }
+let firstLoad = true;
+if (APP){
+  window.chrome.webview.addEventListener('message', ({ data }) => {
+    if (data.type === 'files'){
+      const files = data.files.map(f => ({ name: f.name, text: decode(b64ToBuf(f.b64)) }));
+      if (!files.length){ state.files = []; render(); setStatus(`No hay archivos “… GOTY 20XX.txt” en “${data.folder}”. Usa “Cambiar carpeta”.`, 'warn'); return; }
+      if (firstLoad){ state.files = files; firstLoad = false; render(); setStatus(`✓ ${files.length} archivos de “${data.folder}” · se actualiza solo cuando guardas un .txt`, 'ok'); return; }
+      apply(files, data.folder, { auto: data.auto, keepDeltas: data.auto });
+    } else if (data.type === 'nofolder'){
+      state.files = []; render(); setStatus('Elige la carpeta donde están tus .txt con “Cambiar carpeta”.', 'warn');
+    } else if (data.type === 'error'){
+      setStatus('No se pudo leer la carpeta: ' + data.message, 'warn');
+    }
+  });
+  $('newYear').addEventListener('click', () => {
+    const years = state.files.map(parseFile).map(y => y.year).filter(Boolean);
+    host({ type: 'newYear', year: years.length ? Math.max(...years) + 1 : new Date().getFullYear() });
+  });
+  $('openFolder').addEventListener('click', () => host({ type: 'openFolder' }));
+  $('board').addEventListener('click', e => {
+    const b = e.target.closest('.edit'); if (b) host({ type: 'edit', file: b.dataset.file });
+  });
 }
 
 // IndexedDB: guarda la carpeta elegida para no preguntarla cada vez
@@ -422,6 +471,7 @@ async function readDir(dir){
 async function refresh(pickNew = false){
   const btn = $('refresh');
   btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin');
+  if (APP){ host({ type: pickNew ? 'pickFolder' : 'load' }); return; }
   if (!('showDirectoryPicker' in window)){ $('picker').click(); return; }
   try {
     let dir = pickNew ? null : await kv('dir').catch(() => null);
@@ -478,6 +528,7 @@ $('champs').addEventListener('click', e => {
 
 // ---------- arranque ----------
 (async function init(){
+  if (APP){ setStatus('Leyendo…'); render(); host({ type: 'load' }); return; }
   let cached = null;
   try { cached = JSON.parse(localStorage.getItem(LS_KEY)); } catch {}
   if (cached && cached.files && cached.files.length){
